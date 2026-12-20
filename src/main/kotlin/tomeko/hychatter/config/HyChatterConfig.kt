@@ -719,7 +719,7 @@ object HyChatterConfig : Config(
         //? else
         title =
             "Auto-Complete Play Commands",
-        description = "Allows tab completion of /play commands.",
+        description = "Allows tab completion of game names in /play, and sends the mode Hypixel knows when you type an alias.",
         category = CATEGORY_AUTOMATIC, subcategory = SUBCATEGORY_SOCIAL
     )
     var autocompletePlayCommands = true
@@ -730,7 +730,7 @@ object HyChatterConfig : Config(
         //? else
         title =
             "Auto-Complete Player Names",
-        description = "Allows tab completion of player names in /msg, /w, /p and other party commands, from your guild members and people you message or party with.\nGuild members are fetched from api.sk1er.club using your UUID. Use /delname to forget a name.",
+        description = "Allows tab completion of player names in Hypixel commands like /msg, /p, /f, /g and /block, from players in your lobby, your guild members and people you message, party or friend.\nGuild members are fetched from api.sk1er.club using your UUID. Use /delname to forget a name.",
         category = CATEGORY_AUTOMATIC, subcategory = SUBCATEGORY_SOCIAL
     )
     var autocompletePlayerNames = true

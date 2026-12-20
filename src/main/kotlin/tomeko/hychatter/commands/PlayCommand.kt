@@ -1,33 +1,11 @@
 package tomeko.hychatter.commands
 
-//? if forge {
-/*import net.minecraft.command.CommandBase
-import net.minecraft.command.ICommandSender
-import net.minecraft.util.BlockPos
-import net.minecraftforge.client.ClientCommandHandler
-*///?} elif ornithe {
-import com.mojang.brigadier.arguments.StringArgumentType
-import org.polyfrost.oneconfig.api.commands.v1.CommandManager.argument
-import org.polyfrost.oneconfig.api.commands.v1.CommandManager.literal
-import org.polyfrost.oneconfig.internal.legacy.command.ClientCommandRegistrationCallback
-//?} else {
-/*import com.mojang.brigadier.arguments.StringArgumentType
-import com.mojang.brigadier.tree.LiteralCommandNode
-import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback
-import net.fabricmc.fabric.api.client.command.v2.ClientCommands.argument
-import net.fabricmc.fabric.api.client.command.v2.ClientCommands.literal
-import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource
-*///?}
 //? if 1.8.9 {
-import net.minecraft.network.play.client.C01PacketChatMessage
-import net.minecraft.util.ChatComponentText
-import net.minecraft.util.EnumChatFormatting
+import tomeko.hychatter.event.ClientSendMessageEvents
 //?} else {
-/*import net.minecraft.ChatFormatting
-import net.minecraft.network.chat.Component
+/*import net.fabricmc.fabric.api.client.message.v1.ClientSendMessageEvents
 *///?}
 import com.google.gson.JsonParser
-import net.minecraft.client.Minecraft
 import tomeko.hychatter.config.HyChatterConfig
 import tomeko.hychatter.utils.Debug
 import tomeko.hychatter.utils.HypixelPackets
@@ -35,10 +13,8 @@ import java.net.URI
 import java.util.Locale
 import kotlin.concurrent.thread
 
-object PlayCommand
-//? if forge
-//: CommandBase()
-{
+/** Game names for completing /play, which is part of [tomeko.hychatter.automatic.HypixelCommands], and the aliases it accepts */
+object PlayCommand {
     @Volatile private var games: Map<String, String> = emptyMap()
     @Volatile private var gameList: List<String> = emptyList()
 
@@ -57,95 +33,18 @@ object PlayCommand
             }
         }
 
-        //? if forge {
-        /*ClientCommandHandler.instance.registerCommand(this)
-        *///?} else {
-        ClientCommandRegistrationCallback.EVENT.register { dispatcher, _ -> dispatcher.register(command()) }
-        //?}
+        ClientSendMessageEvents.MODIFY_COMMAND.register(::replaceAlias)
     }
 
-    //? if !forge {
-    private fun command() = literal("play")
-        .executes {
-            play("")
-            1
-        }
-        .then(
-            argument("hychatter_game", StringArgumentType.greedyString())
-                .suggests { _, builder ->
-                    complete(builder.remaining).forEach {
-                        builder.suggest(it)
-                    }
-                    builder.buildFuture()
-                }
-                .executes { ctx ->
-                    play(StringArgumentType.getString(ctx, "hychatter_game"))
-                    1
-                }
-        )
-    //?}
+    fun games(): List<String> = if (HyChatterConfig.autocompletePlayCommands) gameList else emptyList()
 
-    //? if fabric
-    //@JvmStatic val commandNode: LiteralCommandNode<FabricClientCommandSource> by lazy { command().build() }
+    /** Sends /play with the mode Hypixel knows in place of an alias from the list, and anything else as typed */
+    private fun replaceAlias(command: String): String {
+        if (!HypixelPackets.onHypixel || !HyChatterConfig.autocompletePlayCommands) return command
+        val words = command.split(' ')
+        if (words.size < 2 || !words[0].equals("play", ignoreCase = true)) return command
 
-    //? if forge {
-    /*override fun getCommandName(): String = "play"
-
-    override fun getCommandUsage(sender: ICommandSender): String = "/play <game>"
-
-    override fun getRequiredPermissionLevel(): Int = 0
-
-    override fun processCommand(sender: ICommandSender, args: Array<String>) {
-        play(args.joinToString(" "))
-    }
-
-    override fun addTabCompletionOptions(sender: ICommandSender, args: Array<String>, pos: BlockPos): List<String>? =
-        if (args.size == 1) complete(args[0]) else null
-    *///?}
-
-    private fun complete(input: String): List<String> {
-        if (!HypixelPackets.onHypixel || !HyChatterConfig.autocompletePlayCommands || ' ' in input) return emptyList()
-        return gameList.filter { it.startsWith(input) }
-    }
-
-    private fun play(input: String) {
-        if (!HypixelPackets.onHypixel) {
-            send(if (input.isEmpty()) "/play" else "/play $input")
-            return
-        }
-        val args = input.trim()
-        if (args.isEmpty()) {
-            showError("Usage: /play <game>")
-            return
-        }
-
-        val game = args.substringBefore(' ')
-        val rest = args.substringAfter(' ', "")
-        var command = game
-        if (HyChatterConfig.autocompletePlayCommands && games.isNotEmpty()) {
-            val lowercase = game.lowercase(Locale.ENGLISH)
-            command = games[lowercase] ?: if (games.containsValue(lowercase)) game else {
-                showError("Invalid game: \"$game\"")
-                return
-            }
-        }
-
-        send(if (rest.isEmpty()) "/play $command" else "/play $command $rest")
-    }
-
-    private fun send(command: String) {
-        //? if 1.8.9
-        Minecraft.getMinecraft().thePlayer?.sendQueue?.addToSendQueue(C01PacketChatMessage(command))
-        //? else
-        //Minecraft.getInstance().player?.connection?.sendChat(command)
-    }
-
-    private fun showError(message: String) {
-        //? if 1.8.9
-        Minecraft.getMinecraft().thePlayer?.addChatMessage(ChatComponentText("${EnumChatFormatting.RED}$message"))
-        //? elif >= 26.2
-        //Minecraft.getInstance().gui.hud.chat.addClientSystemMessage(Component.literal(message).withStyle(ChatFormatting.RED))
-        //? else
-        //Minecraft.getInstance().gui.chat.addClientSystemMessage(Component.literal(message).withStyle(ChatFormatting.RED))
+        val mode = games[words[1].lowercase(Locale.ENGLISH)] ?: return command
+        return (listOf(words[0], mode) + words.drop(2)).joinToString(" ")
     }
 }

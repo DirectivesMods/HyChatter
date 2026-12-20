@@ -1,0 +1,128 @@
+{
+  "format": 1,
+  "commands": {
+    "party": {
+      "aliases": ["p"],
+      "takes": ["players"],
+      "remember": true,
+      "sub": {
+        "accept": ["player"],
+        "challenge": ["player"],
+        "chat": ["text"],
+        "demote": ["player"],
+        "disband": [],
+        "help": [],
+        "invite": ["players"],
+        "kick": ["player"],
+        "kickoffline": [],
+        "leave": [],
+        "list": [],
+        "mute": [],
+        "poll": ["text"],
+        "private": [],
+        "promote": ["player"],
+        "remove": ["player"],
+        "settings": {
+          "sub": {
+            "allinvite": [],
+            "mute": [],
+            "private": []
+          }
+        },
+        "transfer": ["player"],
+        "warp": []
+      }
+    },
+    "friend": {
+      "aliases": ["f"],
+      "takes": ["player"],
+      "remember": true,
+      "sub": {
+        "accept": ["player"],
+        "add": ["player"],
+        "best": ["player"],
+        "deny": ["player"],
+        "help": [],
+        "list": ["word"],
+        "nickname": ["player", "text"],
+        "notifications": [],
+        "remove": ["player"],
+        "removeall": [],
+        "requests": ["word"]
+      }
+    },
+    "guild": {
+      "aliases": ["g"],
+      "sub": {
+        "accept": [],
+        "chat": ["text"],
+        "create": ["text"],
+        "demote": ["player"],
+        "disband": [],
+        "discord": ["text"],
+        "help": [],
+        "history": [],
+        "info": [],
+        "invite": ["player"],
+        "join": ["text"],
+        "kick": ["player", "text"],
+        "leave": [],
+        "log": [],
+        "member": ["player"],
+        "members": [],
+        "menu": [],
+        "motd": [],
+        "mute": ["player", "text"],
+        "mypermissions": [],
+        "notifications": [],
+        "officerchat": ["text"],
+        "online": [],
+        "onlinemode": [],
+        "party": [],
+        "permissions": [],
+        "promote": ["player"],
+        "quest": [],
+        "rename": ["text"],
+        "setrank": ["player", "word"],
+        "settings": [],
+        "slow": [],
+        "tag": [],
+        "tagcolor": [],
+        "toggle": [],
+        "top": [],
+        "transfer": ["player"],
+        "unmute": ["player"]
+      }
+    },
+    "block": {
+      "aliases": ["ignore"],
+      "sub": {
+        "add": ["player"],
+        "help": [],
+        "list": ["word"],
+        "remove": ["player"],
+        "removeall": []
+      }
+    },
+    "unblock": {"takes": ["player"]},
+    "msg": {
+      "aliases": ["message", "w", "tell", "t", "whisper"],
+      "takes": ["player", "text"],
+      "remember": true
+    },
+    "boop": {"takes": ["player"], "remember": true},
+    "duel": {
+      "takes": ["player", "word"],
+      "sub": {
+        "accept": ["player"],
+        "modes": []
+      }
+    },
+    "tip": {"takes": ["player", "text"]},
+    "report": {"aliases": ["wdr", "watchdogreport"], "takes": ["player", "text"]},
+    "chatreport": {"takes": ["player", "text"]},
+    "viewprofile": {"takes": ["player"]},
+    "stats": {"takes": ["player"]},
+    "play": {"takes": ["game"]}
+  }
+}
